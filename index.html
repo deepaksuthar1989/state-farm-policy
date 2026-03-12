@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home Insurance AI – How It Works</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #f0f4ff;
+    font-family: 'Nunito', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px 60px;
+    min-height: 100vh;
+  }
+
+  .page-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: #1e293b;
+    text-align: center;
+    margin-bottom: 4px;
+  }
+  .page-sub {
+    font-size: 13px;
+    color: #94a3b8;
+    text-align: center;
+    margin-bottom: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 36px;
+    padding: 12px 20px;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #475569;
+  }
+  .legend-dot {
+    width: 14px; height: 14px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  /* ── FLOWCHART WRAPPER ── */
+  .chart {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 960px;
+    position: relative;
+  }
+
+  /* ── NODE BASE ── */
+  .node {
+    border-radius: 16px;
+    padding: 14px 20px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 3px 16px rgba(0,0,0,0.09);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .node-emoji { font-size: 24px; margin-bottom: 4px; line-height: 1; }
+  .node-title { font-size: 14px; font-weight: 800; line-height: 1.3; }
+  .node-desc  { font-size: 11px; font-weight: 600; margin-top: 4px; opacity: 0.75; max-width: 200px; }
+
+  /* ── COLORS ── */
+  .n-user       { background:#dbeafe; border:2.5px solid #3b82f6; width:260px; }
+  .n-user .node-title { color:#1d4ed8; }
+  .n-user .node-desc  { color:#3b82f6; }
+
+  .n-supervisor { background:#fef3c7; border:2.5px solid #f59e0b; width:300px; }
+  .n-supervisor .node-title { color:#92400e; }
+  .n-supervisor .node-desc  { color:#b45309; }
+
+  .n-intent     { background:#ede9fe; border:2.5px solid #7c3aed; width:260px; }
+  .n-intent .node-title { color:#4c1d95; }
+  .n-intent .node-desc  { color:#7c3aed; }
+
+  .n-retriever  { background:#ecfdf5; border:2.5px solid #10b981; width:220px; }
+  .n-retriever .node-title { color:#065f46; }
+  .n-retriever .node-desc  { color:#059669; }
+
+  .n-clarifier  { background:#fff7ed; border:2.5px solid #f97316; width:220px; }
+  .n-clarifier .node-title { color:#7c2d12; }
+  .n-clarifier .node-desc  { color:#ea580c; }
+
+  .n-analyst    { background:#f5f3ff; border:2.5px solid #8b5cf6; width:260px; }
+  .n-analyst .node-title { color:#4c1d95; }
+  .n-analyst .node-desc  { color:#7c3aed; }
+
+  .n-synthesizer { background:#f0f9ff; border:2.5px solid #0ea5e9; width:260px; }
+  .n-synthesizer .node-title { color:#0c4a6e; }
+  .n-synthesizer .node-desc  { color:#0284c7; }
+
+  .n-end        {
+    background:white; border:2.5px solid #10b981; border-radius:30px;
+    padding:12px 36px; box-shadow:0 3px 16px rgba(16,185,129,0.15);
+  }
+  .n-end .node-title { color:#065f46; font-size:15px; letter-spacing:1px; }
+  .n-end .node-desc  { color:#10b981; }
+
+  .n-stop       {
+    background:#fef2f2; border:2.5px dashed #fca5a5; border-radius:30px;
+    padding:9px 22px; min-width:120px;
+    box-shadow: none;
+  }
+  .n-stop .node-title { color:#dc2626; font-size:12px; }
+  .n-stop .node-desc  { color:#ef4444; font-size:10px; }
+
+  /* ── ARROWS ── */
+  .arr-down {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .arr-line { width: 2.5px; background: #94a3b8; }
+  .arr-head {
+    width: 0; height: 0;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+  }
+  .arr-label {
+    font-size: 10px; font-weight: 700;
+    color: #64748b;
+    background: #f0f4ff;
+    padding: 2px 8px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    margin: 2px 0;
+    white-space: nowrap;
+  }
+
+  /* ── BRANCH SECTION ── */
+  .branch-cols {
+    display: flex;
+    width: 100%;
+    max-width: 960px;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .branch-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+  }
+  .branch-label {
+    font-size: 10px; font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #94a3b8;
+    margin-bottom: 8px;
+  }
+
+  /* ── SUPERVISOR BAND ── */
+  .supervisor-band {
+    width: 100%;
+    max-width: 960px;
+    background: linear-gradient(135deg, #fffbeb, #fef9ec);
+    border: 2px dashed #f59e0b;
+    border-radius: 20px;
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin: 0;
+    box-shadow: 0 2px 12px rgba(245,158,11,0.1);
+    position: relative;
+  }
+  .supervisor-badge {
+    background: #f59e0b;
+    color: white;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 1.5px;
+    white-space: nowrap;
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .supervisor-icon { font-size: 28px; flex-shrink: 0; }
+  .supervisor-text { flex: 1; }
+  .supervisor-text strong { font-size: 14px; color: #78350f; display: block; margin-bottom: 3px; }
+  .supervisor-text span   { font-size: 11.5px; color: #92400e; font-weight: 600; }
+  .supervisor-controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .ctrl-pill {
+    background: white;
+    border: 1.5px solid #fcd34d;
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #92400e;
+    white-space: nowrap;
+  }
+
+  /* decision diamond */
+  .diamond-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .diamond {
+    width: 130px; height: 66px;
+    background: #fef9c3;
+    border: 2.5px solid #eab308;
+    transform: rotate(0deg);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8px;
+    box-shadow: 0 2px 8px rgba(234,179,8,0.15);
+  }
+  .diamond-text {
+    font-size: 11px; font-weight: 800; color: #713f12;
+    line-height: 1.3;
+    transform: rotate(0deg);
+  }
+</style>
+</head>
+<body>
+
+<div class="page-title">🏠 How Our Insurance AI Assistant Works</div>
+<div class="page-sub">Step-by-step guide — plain & simple</div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#3b82f6"></div> You (User)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div> Supervisor (Brain)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#7c3aed"></div> Intent Checker</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#10b981"></div> Policy Lookup</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#f97316"></div> Question Asker</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#8b5cf6"></div> Coverage Decider</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#0ea5e9"></div> Answer Writer</div>
+</div>
+
+<div class="chart">
+
+  <!-- ① USER -->
+  <div class="node n-user">
+    <div class="node-emoji">👤</div>
+    <div class="node-title">You Type a Question</div>
+    <div class="node-desc">e.g. "Will my insurance cover a broken pipe?"</div>
+  </div>
+
+  <!-- ↓ -->
+  <div class="arr-down" style="height:44px">
+    <div class="arr-line" style="height:36px"></div>
+    <div class="arr-head" style="border-top:9px solid #94a3b8"></div>
+  </div>
+
+  <!-- ② SUPERVISOR BAND -->
+  <div class="supervisor-band">
+    <div class="supervisor-badge">🧠 SUPERVISOR AGENT — Controls the whole process</div>
+    <div class="supervisor-icon">🎛️</div>
+    <div class="supervisor-text">
+      <strong>Supervisor Agent — The Brain</strong>
+      <span>Reads your message, decides which specialist agent to call, and keeps track of the whole conversation from start to finish.</span>
+    </div>
+    <div class="supervisor-controls">
+      <div class="ctrl-pill">📋 Tracks conversation</div>
+      <div class="ctrl-pill">🔀 Routes to right agent</div>
+      <div class="ctrl-pill">✅ Checks quality</div>
+      <div class="ctrl-pill">🔒 Single session only</div>
+    </div>
+  </div>
+
+  <!-- ↓ -->
+  <div class="arr-down" style="height:44px">
+    <div class="arr-line" style="height:36px"></div>
+    <div class="arr-head" style="border-top:9px solid #94a3b8"></div>
+  </div>
+
+  <!-- ③ INTENT IDENTIFIER -->
+  <div class="node n-intent">
+    <div class="node-emoji">🔍</div>
+    <div class="node-title">What are you asking?</div>
+    <div class="node-desc">Figures out if you're saying hello, asking what a term means, or asking about a claim</div>
+  </div>
+
+  <!-- Branch SVG -->
+  <svg width="960" height="60" style="max-width:100%;overflow:visible;display:block;">
+    <line x1="480" y1="0" x2="480" y2="24" stroke="#94a3b8" stroke-width="2.5"/>
+    <line x1="140" y1="24" x2="820" y2="24" stroke="#94a3b8" stroke-width="2.5"/>
+    <!-- drops -->
+    <line x1="140" y1="24" x2="140" y2="50" stroke="#94a3b8" stroke-width="2.5"/>
+    <polygon points="132,48 148,48 140,56" fill="#94a3b8"/>
+    <line x1="480" y1="24" x2="480" y2="50" stroke="#94a3b8" stroke-width="2.5"/>
+    <polygon points="472,48 488,48 480,56" fill="#94a3b8"/>
+    <line x1="820" y1="24" x2="820" y2="50" stroke="#94a3b8" stroke-width="2.5"/>
+    <polygon points="812,48 828,48 820,56" fill="#94a3b8"/>
+    <!-- labels -->
+    <rect x="70" y="6" width="140" height="18" rx="9" fill="white" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="140" y="19" text-anchor="middle" fill="#64748b" font-family="Nunito,sans-serif" font-size="10" font-weight="700">👋 Just saying hello</text>
+    <rect x="378" y="6" width="204" height="18" rx="9" fill="white" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="480" y="19" text-anchor="middle" fill="#64748b" font-family="Nunito,sans-serif" font-size="10" font-weight="700">📖 Asking what a term means</text>
+    <rect x="714" y="6" width="212" height="18" rx="9" fill="white" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="820" y="19" text-anchor="middle" fill="#64748b" font-family="Nunito,sans-serif" font-size="10" font-weight="700">🏠 Asking about a claim / coverage</text>
+  </svg>
+
+  <!-- 3 COLUMNS -->
+  <div class="branch-cols">
+
+    <!-- COL 1: GREETING -->
+    <div class="branch-col">
+      <div class="node n-stop">
+        <div class="node-title">✅ END</div>
+        <div class="node-desc">Bot says hello back</div>
+      </div>
+    </div>
+
+    <!-- COL 2: DEFINITION -->
+    <div class="branch-col">
+      <div class="node n-retriever">
+        <div class="node-emoji">📄</div>
+        <div class="node-title">Looks it up in the Policy</div>
+        <div class="node-desc">Finds the exact section in your insurance document</div>
+      </div>
+      <div class="arr-down" style="height:32px">
+        <div class="arr-line" style="height:24px; background:#10b981;"></div>
+        <div class="arr-head" style="border-top:8px solid #10b981;"></div>
+      </div>
+      <div class="node n-stop">
+        <div class="node-title">✅ END</div>
+        <div class="node-desc">Gives you the definition</div>
+      </div>
+    </div>
+
+    <!-- COL 3: COVERAGE -->
+    <div class="branch-col">
+      <div class="node n-clarifier">
+        <div class="node-emoji">❓</div>
+        <div class="node-title">Asks You a Few Questions</div>
+        <div class="node-desc">Up to 3 rounds · Never repeats a question</div>
+      </div>
+
+      <!-- Sub-fork SVG -->
+      <svg width="320" height="56" style="overflow:visible;display:block;">
+        <line x1="160" y1="0" x2="160" y2="20" stroke="#f97316" stroke-width="2.5"/>
+        <line x1="60"  y1="20" x2="260" y2="20" stroke="#f97316" stroke-width="2.5"/>
+        <line x1="60"  y1="20" x2="60"  y2="46" stroke="#f97316" stroke-width="2.5"/>
+        <polygon points="52,44 68,44 60,52" fill="#f97316"/>
+        <line x1="260" y1="20" x2="260" y2="46" stroke="#10b981" stroke-width="2.5"/>
+        <polygon points="252,44 268,44 260,52" fill="#10b981"/>
+        <rect x="8"   y="8" width="104" height="16" rx="8" fill="#fff7ed" stroke="#f97316" stroke-width="1"/>
+        <text x="60"  y="19.5" text-anchor="middle" fill="#c2410c" font-family="Nunito,sans-serif" font-size="9.5" font-weight="700">Need more info → END</text>
+        <rect x="196" y="8" width="128" height="16" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1"/>
+        <text x="260" y="19.5" text-anchor="middle" fill="#065f46" font-family="Nunito,sans-serif" font-size="9.5" font-weight="700">Got enough → PROCEED ✓</text>
+      </svg>
+
+      <!-- Sub outcomes -->
+      <div style="display:flex;gap:32px;align-items:flex-start;width:320px;justify-content:center;">
+        <div style="display:flex;flex-direction:column;align-items:center;">
+          <div class="node n-stop" style="width:130px;">
+            <div class="node-title">✅ END</div>
+            <div class="node-desc">Sends follow-up questions</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;padding-top:4px;">
+          <div class="arr-line" style="width:2.5px;height:28px;background:#94a3b8;"></div>
+          <div class="arr-head" style="border-top:8px solid #94a3b8;border-left:6px solid transparent;border-right:6px solid transparent;"></div>
+          <div class="arr-label">continues ↓</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MERGE SVG -->
+  <svg width="960" height="66" style="max-width:100%;overflow:visible;display:block;margin-top:6px;">
+    <!-- from definition col -->
+    <line x1="480" y1="0" x2="480" y2="32" stroke="#94a3b8" stroke-width="2.5"/>
+    <!-- from coverage/proceed -->
+    <line x1="840" y1="0" x2="840" y2="32" stroke="#94a3b8" stroke-width="2.5"/>
+    <!-- horizontal merge -->
+    <line x1="480" y1="32" x2="840" y2="32" stroke="#94a3b8" stroke-width="2.5"/>
+    <!-- drop to analyst -->
+    <line x1="660" y1="32" x2="660" y2="56" stroke="#8b5cf6" stroke-width="2.5"/>
+    <polygon points="652,54 668,54 660,62" fill="#8b5cf6"/>
+    <!-- merge badge -->
+    <rect x="590" y="20" width="140" height="18" rx="9" fill="white" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="660" y="32.5" text-anchor="middle" fill="#94a3b8" font-family="Nunito,sans-serif" font-size="10" font-weight="700">🔀 Both paths join here</text>
+  </svg>
+
+  <!-- ⑤ COVERAGE ANALYST -->
+  <div class="node n-analyst">
+    <div class="node-emoji">⚖️</div>
+    <div class="node-title">Checks If You're Covered</div>
+    <div class="node-desc">Reads the policy carefully and decides: Covered / Not Covered / Needs Review</div>
+  </div>
+
+  <!-- ↓ -->
+  <div class="arr-down" style="height:40px">
+    <div class="arr-line" style="height:32px; background:#0ea5e9;"></div>
+    <div class="arr-head" style="border-top:9px solid #0ea5e9;"></div>
+  </div>
+
+  <!-- ⑥ RESPONSE SYNTHESIZER -->
+  <div class="node n-synthesizer">
+    <div class="node-emoji">✍️</div>
+    <div class="node-title">Writes Your Answer</div>
+    <div class="node-desc">Turns the decision into a clear, plain-English explanation (4–5 sentences)</div>
+  </div>
+
+  <!-- ↓ back to supervisor -->
+  <div class="arr-down" style="height:36px">
+    <div class="arr-line" style="height:28px;"></div>
+    <div class="arr-head" style="border-top:9px solid #94a3b8;"></div>
+  </div>
+
+  <!-- SUPERVISOR REVIEW BAND -->
+  <div class="supervisor-band" style="background:linear-gradient(135deg,#fffbeb,#fef9ec);">
+    <div class="supervisor-badge">🧠 SUPERVISOR — Final Quality Check</div>
+    <div class="supervisor-icon">✅</div>
+    <div class="supervisor-text">
+      <strong>Supervisor Reviews the Answer</strong>
+      <span>Makes sure the response is accurate, complete, and grounded in your policy before sending it back to you.</span>
+    </div>
+    <div class="supervisor-controls">
+      <div class="ctrl-pill">🔍 Checks accuracy</div>
+      <div class="ctrl-pill">📌 Policy-grounded</div>
+      <div class="ctrl-pill">🚀 Sends to you</div>
+    </div>
+  </div>
+
+  <!-- ↓ -->
+  <div class="arr-down" style="height:40px">
+    <div class="arr-line" style="height:32px; background:#10b981;"></div>
+    <div class="arr-head" style="border-top:9px solid #10b981;"></div>
+  </div>
+
+  <!-- FINAL END -->
+  <div class="node n-end">
+    <div class="node-emoji">💬</div>
+    <div class="node-title">You Get Your Answer!</div>
+    <div class="node-desc">Clear, simple, based on your actual policy</div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NOTE -->
+<div style="margin-top:32px;max-width:700px;background:white;border-radius:14px;padding:16px 24px;border:1px solid #e2e8f0;box-shadow:0 1px 6px rgba(0,0,0,0.05);text-align:center;">
+  <div style="font-size:12px;font-weight:700;color:#64748b;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;">How the Supervisor keeps things on track</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+    <span style="background:#fef9c3;border:1px solid #fde68a;border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700;color:#78350f;">🔒 One chat at a time</span>
+    <span style="background:#fef9c3;border:1px solid #fde68a;border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700;color:#78350f;">🧠 Remembers full conversation</span>
+    <span style="background:#fef9c3;border:1px solid #fde68a;border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700;color:#78350f;">🔀 Picks the right specialist</span>
+    <span style="background:#fef9c3;border:1px solid #fde68a;border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700;color:#78350f;">✅ Checks answer before sending</span>
+  </div>
+</div>
+
+</body>
+</html>
